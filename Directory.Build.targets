@@ -1,0 +1,20 @@
+<Project>
+  <Target Name="EnsureHuskyToolAndHooks"
+          BeforeTargets="Restore;Build"
+          Condition="!Exists('$(HuskyInstalledFlagFile)')">
+
+    <Exec Command="dotnet tool restore"
+          StandardOutputImportance="Low"
+          StandardErrorImportance="High" />
+
+    <!-- 安裝 Husky hooks 並寫入 HuskyInstalledFlagFile -->
+    <Exec Command="dotnet husky install"
+          StandardOutputImportance="Low"
+          StandardErrorImportance="High"
+          WorkingDirectory="$(SolutionDir)" />
+
+    <WriteLinesToFile File="$(HuskyInstalledFlagFile)"
+                      Lines="Husky hooks installed on $(MSBuildThisFileFullPath)"
+                      Overwrite="true" />
+  </Target>
+</Project>

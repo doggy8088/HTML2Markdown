@@ -1,0 +1,6 @@
+<Project>
+  <PropertyGroup>
+    <!-- Husky 安裝 Flag 檔名稱 -->
+    <HuskyInstalledFlagFile>$(SolutionDir)\.husky_installed</HuskyInstalledFlagFile>
+  </PropertyGroup>
+</Project>
