@@ -41,12 +41,19 @@ internal static class Program
 			"Enable verbose logging (includes resolved paths and content-length where available).",
 			CommandOptionType.NoValue);
 
+		var selectorOption = app.Option<string>(
+			"-s|--selector <CSS_SELECTOR>",
+			"CSS 選擇器，用於指定要擷取並轉換的 HTML 元素。",
+			CommandOptionType.SingleValue);
+
 		app.OnExecuteAsync(async token =>
 		{
 			var inputValue = inputOption.Value() ?? string.Empty;
 			var outputValue = outputOption.Value();
 			var verbose = verboseOption.HasValue();
 			var force = forceOption.HasValue();
+			var selectorRaw = selectorOption.Value();
+			var selector = string.IsNullOrWhiteSpace(selectorRaw) ? null : selectorRaw;
 
 			try
 			{
@@ -76,6 +83,11 @@ internal static class Program
 				{
 					ReportError("The -o|--output option is required for inputs ending with .htm, .html, .md, or for URLs without an extension.");
 					return 1;
+				}
+
+				if (verbose && !string.IsNullOrWhiteSpace(selector))
+				{
+					LogVerbose($"Using selector: {selector}");
 				}
 
 				string outputPath;
@@ -125,7 +137,7 @@ internal static class Program
 						LogVerbose($"Starting download: {uri}");
 					}
 
-					markdown = await converter.DownloadAndConvertAsync(uri.ToString()).ConfigureAwait(false);
+					markdown = await converter.DownloadAndConvertAsync(uri.ToString(), selector).ConfigureAwait(false);
 
 					if (verbose)
 					{
@@ -154,7 +166,7 @@ internal static class Program
 						LogVerbose("Converting HTML to Markdown.");
 					}
 
-					markdown = converter.ConvertHtmlToMarkdown(html);
+					markdown = converter.ConvertHtmlToMarkdown(html, selector);
 				}
 
 				if (File.Exists(outputPath) && force && verbose)
