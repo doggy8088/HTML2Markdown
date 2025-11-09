@@ -1,0 +1,1184 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head><meta http-equiv="content-type" content="text/html; charset=utf-8" />
+	<link rel="contents" title="Archive" href="/archive" />
+	<link rel="start" title="The Will Will Web" href="/" />
+	<link type="application/rsd+xml" rel="edituri" title="RSD" href="https://blog.miniasp.com/rsd.axd" />
+	<link type="application/rdf+xml" rel="meta" title="SIOC" href="https://blog.miniasp.com/sioc.axd" />
+	<link type="application/apml+xml" rel="meta" title="APML" href="https://blog.miniasp.com/apml.axd" />
+	<link type="application/rdf+xml" rel="meta" title="FOAF" href="https://blog.miniasp.com/foaf.axd" />
+	<link type="application/rss+xml" rel="alternate" title="The Will Will Web" href="https://feeds.feedburner.com/TheWillWillWeb" />
+	<link type="application/opensearchdescription+xml" rel="search" title="The Will Will Web" href="https://blog.miniasp.com/opensearch.axd" /><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" /><meta property="fb:pages" content="119279178101235" /><link rel="stylesheet" href="/Custom/Themes/Standard-2015/css/bootstrap.min.css" /><link rel="stylesheet" href="/Custom/Themes/Standard-2015/css/main.min.css" /><link rel="stylesheet" href="/Custom/Themes/Standard-2015/css/responsive.min.css" /><link rel="shortcut icon" href="../../../../favicon.ico" type="image/x-icon" /><meta name="twitter:card" content="summary" /><meta name="twitter:site" content="@Will_Huang" /><meta name="twitter:creator" content="@Will_Huang" />
+
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4707105512864121" crossorigin="anonymous"></script>
+
+	<meta name="keywords" content="Directory.Build.props,Directory.Build.targets,dotnet build" />
+	<meta name="description" content="The Will Will Web - 記載著 Will 在網路世界的學習心得與技術分享 - 在多專案的 .NET 團隊合作中，手動安裝工具和設定環境常常導致流程不一致，甚至影響效率。透過善用 Directory.Build.props 和 Directory.Build.targets，我們可以實現自動化的建置流程，讓每位團隊成員只需執行一次 dotnet build，就能完成工具安裝、husky hooks 配置，以及程式碼風格檢查，確保開發環境的一致性與便利性。這篇文章將帶你了解這兩個檔案的差異與應用，並示範如何利用它們來自動化 Husky.Net 的安裝與設定。" />
+	<meta name="author" content="Will Huang" />
+<link rel="last" title="使用 Directory.Build.props 與 Directory.Build.targets 自動化 .NET 建置作業" href="/post/2025/10/26/Automating-build-operations-with-DirectoryBuildprops-and-DirectoryBuildtargets" />
+<link rel="first" title="我的第一個正式的部落格終於成立" href="/post/2007/10/27/My-first-offical-blog-launch" />
+<link type="application/rss+xml" rel="alternate" title="使用 Directory.Build.props 與 Directory.Build.targets 自動化 .NET 建置作業 (RSS)" href="/post/feed/2025/10/26/Automating-build-operations-with-DirectoryBuildprops-and-DirectoryBuildtargets?format=ATOM" />
+<link type="application/rss+xml" rel="alternate" title="使用 Directory.Build.props 與 Directory.Build.targets 自動化 .NET 建置作業 (ATOM)" href="/post/feed/2025/10/26/Automating-build-operations-with-DirectoryBuildprops-and-DirectoryBuildtargets?format=ATOM" /><meta property="og:type" content="website" /><meta property="og:site_name" content="The Will Will Web" /><meta property="fb:app_id" content="1572310523097892" /><meta property="og:title" content="使用 Directory.Build.props 與 Directory.Build.targets 自動化 .NET 建置作業 - The Will Will Web" /><meta property="og:description" content="在多專案的 .NET 團隊合作中，手動安裝工具和設定環境常常導致流程不一致，甚至影響效率。透過善用 Directory.Build.props 和 Directory.Build.targets，我們可以實現自動化的建置流程，讓每位團隊成員只需執行一次 dotnet build，就能完成工具安裝、husky hooks 配置，以及程式碼風格檢查，確保開發環境的一致性與便利性。這篇文章將帶你了解這兩個檔案的差異與應用，並示範如何利用它們來自動化 Husky.Net 的安裝與設定。" /><meta property="og:url" content="https://blog.miniasp.com/post/2025/10/26/Automating-build-operations-with-DirectoryBuildprops-and-DirectoryBuildtargets" /><meta property="article:author" content="will" /><meta property="article:published_time" content="2025-10-26T19:41:00+08:00" /><meta property="og:image" content="https://blog.miniasp.com/image.axd?picture=/GitHub/f54908b1-c17d-49de-8348-c6f2d13b3a41.webp" /><title>
+	使用 Directory.Build.props 與 Directory.Build.targets 自動化 .NET 建置作業 | The Will Will Web
+</title></head>
+<body class="ltr">
+<div id="fb-root"></div>
+
+    <form method="post" action="/post/2025/10/26/Automating-build-operations-with-DirectoryBuildprops-and-DirectoryBuildtargets" id="aspnetForm">
+<div class="aspNetHidden">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="01YkWwbhJp74MLB2xfAmJdP2jjGnAif97w8Trka8zJscgcYqr7rSkrhrQzEuL49z8EWoiHIo0tZ8korAgPQ8vUuMcxVbgOkcnv4mNcmj3lmKRLxqJ0tYOxiN39Q9eDt/QZJ4Q6Z7BCGXxoE8S8H5sXKwJrnReeDhzpT97C4W95NkHrb3QvvrW2vebySWKLeqSs70zBk+Ea1kloDvt0QcduiFtKQt+Gl7lt6HhTlTqB/JhAS/egxUDraSFqNRBYYCIoecJJgYzT0vo/cI3TWAQiz43OkrGM2KLV5ZnC8XFXYtIPX0" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['aspnetForm'];
+if (!theForm) {
+    theForm = document.aspnetForm;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZKFmBG-AUY7YwSX-Eh_-So8UKa0fIVRDpGlQdJn4r3q4SNLVEw2&amp;t=638901526312636832" type="text/javascript"></script>
+
+        <header class="header">
+            <div class="navbar navbar-inverse" role="navigation">
+                <div class="container">
+                    <div class="navbar-header">
+                        <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+                            <span class="sr-only">Toggle navigation</span>
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                        </button>
+                    </div>
+                    <div class="navbar-collapse collapse">
+                        <ul class="nav navbar-nav ">
+                            <li><a href="https://blog.miniasp.com/">首頁</a></li>
+                            <li><a href="https://blog.miniasp.com/archive">文章彙整</a></li>
+                            <li><a href="https://blog.miniasp.com/contact">與我聯絡</a></li>
+
+                        </ul>
+                        <ul class="nav navbar-nav navbar-right">
+                            <li><a href="/Account/login.aspx?logoff" id="ctl00_aLogin" rel="nofollow">登出</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="title-wrapper">
+                <div class="container">
+                    <picture>
+                      <source srcset="/Custom/Themes/Standard-2015/images/logo.avif" type="image/avif">
+                      <source srcset="/Custom/Themes/Standard-2015/images/logo.webp" type="image/webp">
+                      <img loading="lazy" width="72" height="72" src="/Custom/Themes/Standard-2015/images/logo.jpg" class="pull-left logo" alt="The Will Will Web" />
+                    </picture>
+                    <hgroup class="pull-left">
+                        <h1><a href="https://blog.miniasp.com/">The Will Will Web</a></h1>
+                        <h2>記載著 Will 在網路世界的學習心得與技術分享</h2>
+                    </hgroup>
+                    <div id="social-icons" class="pull-right social-icon">
+                        <a href="https://www.facebook.com/will.fans" title="Will 保哥的技術交流中心" target="_blank">
+                            <picture>
+                                <source srcset="/Custom/Themes/Standard-2015/images/facebook.avif" type="image/avif">
+                                <source srcset="/Custom/Themes/Standard-2015/images/facebook.webp" type="image/webp">
+                                <img src="/Custom/Themes/Standard-2015/images/facebook.png" width="48" height="48" alt="social media - facebook"/>
+                            </picture>
+                        </a>
+                        <a href="https://www.youtube.com/@Will_Huang" title="Will 保哥" target="_blank">
+                            <picture>
+                                <source srcset="/Custom/Themes/Standard-2015/images/youtube.webp" type="image/webp">
+                                <img src="/Custom/Themes/Standard-2015/images/youtube.png" width="48" height="48" alt="social media - youtube"/>
+                            </picture>
+                        </a>
+                        <a href="https://twitter.com/Will_Huang" title="@Will_Huang 保哥的推特" target="_blank">
+                            <picture>
+                                <source srcset="/Custom/Themes/Standard-2015/images/twitter.avif" type="image/avif">
+                                <source srcset="/Custom/Themes/Standard-2015/images/twitter.webp" type="image/webp">
+                                <img width="48" height="48" alt="social media - twitter" src="/Custom/Themes/Standard-2015/images/twitter.png" />
+                            </picture>
+                        </a>
+                        <a href="https://mastodon.social/@doggy8088" title="Will 保哥" target="_blank">
+                            <picture>
+                                <source srcset="/Custom/Themes/Standard-2015/images/mastodon.webp" type="image/webp">
+                                <img src="/Custom/Themes/Standard-2015/images/mastodon.png" width="48" height="48" alt="social media - mastodon"/>
+                            </picture>
+                        </a>
+                        <a href="https://www.plurk.com/willh" title="★★★ Will 保哥的噗浪 ★★★" target="_blank">
+                            <picture>
+                                <source srcset="/Custom/Themes/Standard-2015/images/plurk.avif" type="image/avif">
+                                <source srcset="/Custom/Themes/Standard-2015/images/plurk.webp" type="image/webp">
+                                <img width="48" height="48" alt="social media - plurk" src="/Custom/Themes/Standard-2015/images/plurk.png" />
+                            </picture>
+                        </a>
+
+
+                        <a href="https://feeds.feedburner.com/TheWillWillWeb" title="RSS 訂閱" target="_blank">
+                            <picture>
+                                <source srcset="/Custom/Themes/Standard-2015/images/rss.avif" type="image/avif">
+                                <source srcset="/Custom/Themes/Standard-2015/images/rss.webp" type="image/webp">
+                                <img width="48" height="48" alt="rss" src="/Custom/Themes/Standard-2015/images/rss.png" />
+                            </picture>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <section class="container">
+            <div class="row">
+                <section class="col-md-8 content-wrapper">
+
+
+
+
+
+
+<div id="postnavigation" class="navigation-posts well-global">
+    <div class="row">
+        <div class="col-sm-6 text-left next-post">
+
+        </div>
+
+        <div class="col-sm-6 text-right prev-post">
+
+            <a href="/post/2025/10/20/uv-uvx-cheatsheet" class="nav-prev">uv 與 uvx 命令全攻略：Python 開發者的極速工具指南 &rarr;</a>
+
+        </div>
+    </div>
+</div>
+
+
+
+
+<article class="post" id="post0">
+    <header class="post-header">
+        <h2 class="post-title">
+            <a href="/post/2025/10/26/Automating-build-operations-with-DirectoryBuildprops-and-DirectoryBuildtargets">使用 Directory.Build.props 與 Directory.Build.targets 自動化 .NET 建置作業</a>
+
+            <div class="pull-right" style="margin-top: 15px">
+                <button type="button" class="btn btn-success btn-xs" onclick="share(event, '使用 Directory.Build.props 與 Directory.Build.targets 自動化 .NET 建置作業', '在多專案的 .NET 團隊合作中，手動安裝工具和設定環境常常導致流程不一致，甚至影響效率。透過善用 Directory.Build.props 和 Directory.Build.targets，我們可以實現自動化的建置流程，讓每位團隊成員只需執行一次 dotnet build，就能完成工具安裝、husky hooks 配置，以及程式碼風格檢查，確保開發環境的一致性與便利性。這篇文章將帶你了解這兩個檔案的差異與應用，並示範如何利用它們來自動化 Husky.Net 的安裝與設定。', 'https://blog.miniasp.com/post/2025/10/26/Automating-build-operations-with-DirectoryBuildprops-and-DirectoryBuildtargets')">分享</button>
+            </div>
+        </h2>
+        <div class="post-info clearfix">
+            <span class="post-date">📅 2025/10/26 19:41</span>
+
+            <span class="post-category">📁 <a href="/category/NET-Core">.NET Core</a>, <a href="/category/NET-Framework">.NET Framework</a>, <a href="/category/C">C#</a></span>
+        </div>
+    </header>
+    <section class="post-body text" id="fb_e1f90e64-b0da-475a-84fa-a9bb85cea059">
+
+
+
+<style>
+.copy-button {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.5rem;
+  border: none;
+  border-radius: 0.375rem;
+  background-color: rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  opacity: 0;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  backdrop-filter: blur(4px);
+  color: #666;
+}
+
+/* 滑鼠懸停效果 */
+pre:hover .copy-button {
+  opacity: 1;
+}
+
+.copy-button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  transform: scale(1.05);
+  color: #000;
+}
+
+.copy-button:active {
+  transform: scale(0.95);
+}
+
+/* 圖示樣式 */
+.copy-icon, .check-icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  fill: currentColor;
+  transition: all 0.2s ease;
+}
+
+/* 成功複製時的動畫效果 */
+@keyframes checkmark {
+  0% {
+    transform: scale(0);
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.check-icon:not(.hidden) {
+  animation: checkmark 0.2s ease-in-out;
+  color: #10B981; /* 成功綠色 */
+}
+
+.hidden {
+  display: none;
+}
+
+/* 為 pre 元素添加相對定位和漸層背景 */
+pre {
+  position: relative;
+  padding-right: 4rem;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.1), transparent);
+}
+
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const codeBlocks = document.querySelectorAll('pre');
+
+  codeBlocks.forEach(block => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-button';
+    button.setAttribute('aria-label', 'Copy code');
+    button.innerHTML = `
+      <svg class="copy-icon" viewBox="0 0 24 24" width="24" height="24">
+        <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+      </svg>
+      <svg class="check-icon hidden" viewBox="0 0 24 24" width="24" height="24">
+        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+      </svg>
+    `;
+
+    button.addEventListener('click', function() {
+      const code = block.querySelector('code') || block;
+      const text = code.textContent;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const copyIcon = button.querySelector('.copy-icon');
+        const checkIcon = button.querySelector('.check-icon');
+        copyIcon.classList.add('hidden');
+        checkIcon.classList.remove('hidden');
+
+        setTimeout(() => {
+          copyIcon.classList.remove('hidden');
+          checkIcon.classList.add('hidden');
+        }, 2000);
+      });
+    });
+
+    block.appendChild(button);
+  });
+});
+</script>
+
+      <p>在多專案的 .NET 團隊合作中，手動安裝工具和設定環境常常導致流程不一致，甚至影響效率。透過善用 <code>Directory.Build.props</code> 和 <code>Directory.Build.targets</code>，我們可以實現自動化的建置流程，讓每位團隊成員只需執行一次 <code>dotnet build</code>，就能完成工具安裝、husky hooks 配置，以及程式碼風格檢查，確保開發環境的一致性與便利性。這篇文章將帶你了解這兩個檔案的差異與應用，並示範如何利用它們來自動化 Husky.Net 的安裝與設定。</p>
+<p><img src="/image.axd?picture=/GitHub/f54908b1-c17d-49de-8348-c6f2d13b3a41.webp" alt="Image" /></p>
+<h3>背景與動機：解決常見痛點</h3>
+<p>在多專案、多團隊協作的 .NET 工程中，我們常見的痛點包括：</p>
+<ul>
+<li>每個專案檔 (<code>.csproj</code>) 要重複設定共用工具版本、程式碼風格、套件參考。</li>
+<li>新人拉下來後還要手動執行 <code>dotnet tool restore</code>、<code>dotnet husky install</code> 才能開發。</li>
+<li>若某人疏忽安裝了 hooks 或工具版本不同，團隊一致性降低。</li>
+<li>建構流程中想插入「工具安裝檢查」「style enforcement」的 hook，但每個專案都要改。</li>
+</ul>
+<p>為了解決這些，我們可以利用 MSBuild 提供的機制：在<strong>專案根目錄</strong>中放置兩支檔案 <code>Directory.Build.props</code> 及 <code>Directory.Build.targets</code>，讓所有子專案「<strong>自動繼承 / 執行</strong>」。 這樣：</p>
+<ul>
+<li><code>Directory.Build.props</code> 用來統一 <strong>共用屬性設定</strong> (如工具版本、共用程式碼風格設定、分析器設定等)</li>
+<li><code>Directory.Build.targets</code> 用來統一 <strong>建立流程中的動作邏輯</strong> (如「執行 dotnet tool restore」「執行 husky install」)</li>
+</ul>
+<p>不用懷疑，在專案根目錄中放置 <code>Directory.Build.props</code> 與 <code>Directory.Build.targets</code> 這兩個檔案，Visual Studio 2022 與 <code>dotnet build</code> 都會自動讀取並匯入這兩個檔案，無需額外設定或手動 Import。</p>
+<p>因此，團隊任何人只要將專案 <code>git clone</code> 複製回來，自動 build 一次，就可以完成<strong>工具安裝</strong>與<strong>環境啟動</strong>，非常方便！👍</p>
+<h3>比較 <code>.props</code> 與 <code>.targets</code> 的差異</h3>
+<p>先理解兩者何時匯入、適合做什麼。</p>
+<table class="table table-bordered">
+<thead>
+<tr>
+<th>檔案</th>
+<th>匯入時機</th>
+<th>適合用途</th>
+<th>關鍵提醒</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Directory.Build.props</code></td>
+<td class="text-nowrap">在 <code>Microsoft.Common.props</code> 匯入後<br /><strong>在建置階段非常早期的時候就匯入</strong></td>
+<td>
+<p>設定共用屬性<br />-&nbsp;TargetFramework<br />- LangVersion<br />- 共用套件版本</p>
+</td>
+<td>因為很早被匯入，若用到尚未定義的屬性可能無效。</td>
+</tr>
+<tr>
+<td><code>Directory.Build.targets</code></td>
+<td class="text-nowrap">在 <code>Microsoft.Common.targets</code> 匯入後<br /><strong>在建置階段較晚階段才匯入</strong></td>
+<td>- 插入流程邏輯<br />- 覆寫設定<br />- 執行 Hook 任務<br />　(如工具安裝)</td>
+<td>適合做「執行動作」的地方，而不是純屬性設定。</td>
+</tr>
+</tbody>
+</table>
+<p>說簡單點：如果你只是「設定值」就放 .props；如果你想「執行動作／插入 Target」那麼用 .targets 會比較合適。</p>
+<h3>以安裝 Husky.Net 工具與初始化設定為例</h3>
+<p>假設我們的團隊專案結構如下：</p>
+<pre><code class="language-txt">/MySolution
+  MySolution.sln
+  Directory.Build.props
+  Directory.Build.targets
+  /src
+    ProjectA/ProjectA.csproj
+    ProjectB/ProjectB.csproj
+  /tests
+    ProjectA.Tests/&hellip;
+</code></pre>
+<p>你可以用以下命令快速建立一個 .NET 範例專案：</p>
+<pre><code class="language-sh"># 建立方案資料夾
+mkdir MySolution
+cd MySolution
+
+# 初始化方案與 .gitignore
+dotnet new sln
+dotnet new gitignore
+dotnet new editorconfig
+
+# 初始化 Git 版控
+git init -b main
+git add .
+git commit -m "Initial commit"
+
+# 初始化兩個 classlib 專案並加入 solution
+mkdir src
+cd src
+dotnet new classlib -n ProjectA
+dotnet new classlib -n ProjectB
+cd ..
+dotnet sln add src/ProjectA/ProjectA.csproj
+dotnet sln add src/ProjectB/ProjectB.csproj
+
+git add .
+git commit -m "Add ProjectA and ProjectB"
+
+# 初始化 xunit 測試專案並加入 solution
+mkdir tests
+cd tests
+dotnet new xunit -n ProjectA.Tests
+cd ..
+dotnet sln add tests/ProjectA.Tests/ProjectA.Tests.csproj
+
+git add .
+git commit -m "Add ProjectA.Tests"
+
+# 初始化你的 .NET Local Tools 與 Husky 工具
+dotnet new tool-manifest
+dotnet tool install Husky
+
+git add .
+git commit -m "Add Husky tool manifest"
+
+# 確認專案可以正常建置
+dotnet build
+</code></pre>
+<p><strong>目標</strong>：當任何專案建置時，若工具還沒安裝，就先執行 <code>dotnet tool restore</code>，然後執行 <code>dotnet husky install</code> 初始化 Husky Hooks 設定。</p>
+<blockquote>
+<p>💡 詳見 <a href="/post/2025/10/09/Set-up-Husky-Net-to-ensure-consistent-code-style-for-the-development-team">如何設定 Husky.Net 讓開發團隊確保一致的程式碼風格</a> 文章。</p>
+</blockquote>
+<ol>
+<li>
+<p>你現有的 .NET 專案必須有 Git 版控，否則沒辦法設定 Git Hooks</p>
+</li>
+<li>
+<p>在<strong>專案根目錄</strong>建立 <code>Directory.Build.props</code> 檔案：共用設定範本</p>
+<pre><code class="language-xml">&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;!-- 所有專案共用 .NET 版本 --&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;!-- 共用 LangVersion --&gt;
+    &lt;LangVersion&gt;12.0&lt;/LangVersion&gt;
+    &lt;!-- Husky 安裝 Flag 檔名稱 --&gt;
+    &lt;HuskyInstalledFlagFile&gt;$(SolutionDir)\.husky_installed&lt;/HuskyInstalledFlagFile&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;
+</code></pre>
+<p>說明：</p>
+<ul>
+<li><code>TargetFramework</code>、<code>LangVersion</code> 是純設定屬性，適合放在 .props。</li>
+<li><code>HuskyInstalledFlagFile</code> 為我們自訂的屬性，用以檢查 Husky 工具是否已安裝。</li>
+</ul>
+</li>
+<li>
+<p>在<strong>專案根目錄</strong>建立 <code>Directory.Build.targets</code> 檔案：設定工具安裝流程範本</p>
+<pre><code class="language-xml">&lt;Project&gt;
+  &lt;Target Name="EnsureHuskyToolAndHooks"
+          BeforeTargets="Restore;Build"
+          Condition="!Exists('$(HuskyInstalledFlagFile)')"&gt;
+
+    &lt;Exec Command="dotnet tool restore"
+          StandardOutputImportance="Low"
+          StandardErrorImportance="High" /&gt;
+
+    &lt;!-- 安裝 Husky hooks；WorkingDirectory 可根據專案根調整 --&gt;
+    &lt;Exec Command="dotnet husky install"
+          StandardOutputImportance="Low"
+          StandardErrorImportance="High"
+          WorkingDirectory="$(SolutionDir)" /&gt;
+
+    &lt;WriteLinesToFile File="$(HuskyInstalledFlagFile)"
+                      Lines="Husky hooks installed on $(MSBuildThisFileFullPath)"
+                      Overwrite="true" /&gt;
+  &lt;/Target&gt;
+&lt;/Project&gt;
+</code></pre>
+<p>說明：</p>
+<ul>
+<li><code>BeforeTargets="Restore;Build"</code>：在 <code>restore</code> 或 <code>build</code> 前執行。</li>
+<li><code>Condition="!Exists('$(HuskyInstalledFlagFile)')"</code>：只有當我們的 Flag 檔案不存在時才執行 (避免每次 build 都做一次)。</li>
+<li><code>WorkingDirectory="$(SolutionDir)"</code> 假設 husky hook 安裝在專案 root。</li>
+<li><code>HuskyInstalledFlagFile</code> 檔案用來記錄 husky 工具的已安裝狀態。</li>
+</ul>
+</li>
+<li>
+<p>修改所有 <code>.csproj</code> 專案檔，移除 <code>&lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;</code> 與 <code>&lt;LangVersion&gt;12.0&lt;/LangVersion&gt;</code>，改由 <code>Directory.Build.props</code> 統一管理。</p>
+</li>
+<li>
+<p>現在，當任何團隊成員拉下專案後，只要執行 <code>dotnet build</code>，就會自動安裝 Husky 工具並設定 Git hooks！👍</p>
+</li>
+</ol>
+<h3>實務建議與注意事項</h3>
+<ul>
+<li><code>Directory.Build.props</code> 及 <code>Directory.Build.targets</code> 這兩個檔案務必要加入版控，建議放在專案根目錄，或跟方案檔放在一起，確保每個人都讀到這兩個檔。</li>
+<li>若某些子資料夾有特殊行為 (例如測試專案不安裝 husky hook，或使用不同設定) 可以在子資料夾放另一份 <code>Directory.Build.props</code> / <code>Directory.Build.targets</code>，或在原檔案使用 <code>Condition</code> 控制。</li>
+<li>在 <code>.gitignore</code> 中忽略你的 <code>HuskyInstalledFlagFile</code> 檔案 (如 <code>.husky_installed</code>)。</li>
+<li>留意 <code>.props</code> 的匯入時機：因為它在很早被讀取，所以若試圖用尚未定義的屬性做判斷可能會出問題。</li>
+<li>團隊成員須明確知道這兩個檔案的存在與功能！有時候維護時「我改專案沒生效」其實是被 <code>Directory.Build.xxx</code> 覆寫了。</li>
+<li>應在 CI／CD 環境中，確認該流程 (tool restore + husky install) 在 build agent 上可執行 (可能沒有開發機上某些交互或安裝權限)。</li>
+<li>若你的專案架構中有<strong>多層目錄共用設定</strong>需求，要注意 MSBuild 會從目前專案所在目錄 (<code>$(MSBuildProjectFullPath)</code>) 開始向上逐層搜尋 <code>Directory.Build.props</code> 檔案。一旦找到第一個符合的檔案，即匯入並停止繼續搜尋。如果多層資料夾個別都有 <code>Directory.Build.*</code> 檔案的話，需手動 Import 才能讀的到。</li>
+</ul>
+<h3>總結</h3>
+<p>這樣的設定好處多多，也可以大幅減低團隊成員的認知負荷 (cognitive load)：</p>
+<ul>
+<li>減少手動流程：拉專案下來 &rarr; build &rarr;環境自動就緒。</li>
+<li>一致性提升：所有專案工具版本、hooks 行為、程式碼風格能共用設定。</li>
+<li>可擴展性強：未來若有新增工具、hooks、風格檢查，只要改一處檔案即可。</li>
+<li>清晰角色分離：<code>.props</code>＝設定值、<code>.targets</code>＝流程邏輯，使維護更有條理。</li>
+</ul>
+<h3>相關連結</h3>
+<ul>
+<li><a href="/post/2024/01/28/How-to-customize-your-msbuild-properties-for-all-projects-in-a-solution">使用 Directory.Build.props 自訂方案中所有專案共用的 MSBuild 屬性值</a></li>
+<li><a href="https://learn.microsoft.com/en-us/visualstudio/msbuild/customize-by-directory?view=vs-2022">Microsoft Learn - Customize your build by folder or solution</a></li>
+<li><a href="https://learn.microsoft.com/en-us/visualstudio/msbuild/common-msbuild-project-properties?view=vs-2022">Microsoft Learn - Common MSBuild Project Properties</a></li>
+<li><a href="https://blog.ndepend.com/directory-build-props/">NDepend Blog - Simplify MSBuild Directory.Build.props and targets</a></li>
+<li><a href="https://steven-giesel.com/blogPost/f3f46814-06c9-41b7-84fa-09ebb3305ed0">Steven Giesel Blog - Directory.Build.props: Centralize your builds</a></li>
+<li><a href="https://johnnyreilly.com/directory-build-props-c-sharp-9-for-all">Johnny Reilly - Directory.Build.props: C# 9 for all your projects</a></li>
+<li><a href="https://stackoverflow.com/questions/78711820/directory-build-props-only-respected-when-building-sln-file">Stack Overflow - Directory.Build.props only respected when building .sln file</a></li>
+<li><a href="https://stackoverflow.com/questions/76044579/use-directory-build-props-or-targets-file-from-subdirectory">Stack Overflow - Use Directory.Build.props or targets file from subdirectory</a></li>
+<li><a href="https://stackoverflow.com/questions/55213216/how-use-properties-from-directory-build-props-in-import-from-project-file-of-vis">Stack Overflow - How use properties from Directory.Build.props in Import from project file of Visual Studio</a></li>
+<li><a href="https://alirezanet.github.io/Husky.Net/guide/automate.html">Husky.Net 官方文件 - Automate installation</a></li>
+<li><a href="https://github.com/alirezanet/Husky.Net/issues/54">Husky.Net GitHub Repo - Issue #54: Using 'husky attach' inside multi-project solutions leads to duplication</a></li>
+<li><a href="https://www.cnblogs.com/GarsonZhang/p/13971705.html">CnBlogs - VS 自定义生成 Directory.Build.props Directory.Build.targets</a></li>
+<li><a href="https://www.cnblogs.com/amisoft/p/18041683">終南山人 - 全面掌握 Directory.Build.props</a></li>
+<li><a href="https://www.reddit.com/r/dotnet/comments/12bszgh/how_does_msbuild_know_where_to_find_the/">Reddit - How does msbuild know where to find the Directory.Build.props file?</a></li>
+</ul>
+
+    </section>
+
+
+    <footer class="post-footer">
+        <div class="post-tags">
+            標籤 : <a href="https://blog.miniasp.com/?tag=Directory.Build.props" rel="tag">Directory.Build.props</a>, <a href="https://blog.miniasp.com/?tag=Directory.Build.targets" rel="tag">Directory.Build.targets</a>, <a href="https://blog.miniasp.com/?tag=dotnet+build" rel="tag">dotnet build</a>
+        </div>
+        <div class="post-rating">
+
+        </div>
+    </footer>
+
+</article>
+
+
+
+<div id="relatedPosts" class="related-posts well-global">
+    <h3 class="well-global-title">相關文章</h3>
+    <ul class="list-unstyled">
+
+        <li><a href="/post/2015/07/28/Clarify-the-versions-between-CLR-NET-CSharp-Visual-Studio-and-ASPNET">釐清 CLR、.NET、C#、Visual Studio、ASP.NET 各版本之間的關係</a>
+            <div><small class="text-muted">長久以來，我發現有許多 .NET 開發人員其實不是很熟悉自己每天都在面對的 .NET Framework, C#, Visual Studio 與 ASP.NET 版本之間的關係，以至於經常在找資料時...</small></div>
+        </li>
+
+        <li><a href="/post/2022/04/13/How-to-use-NET-Local-Tool">如何在專案中透過 .NET CLI 管理專案的本地工具 (.NET Local Tool)</a>
+            <div><small class="text-muted">我們在使用 .NET CLI 開發專案的時候，經常會需要安裝一些 .NET 全域工具 (.NET Global Tool)，但是安裝全域工具有個小缺點，那就是這些工具會需要被註冊到 PATH 環境變數</small></div>
+        </li>
+
+        <li><a href="/post/2025/03/05/How-to-correctly-use-Big5-encoding-in-NET-Core">如何在 .NET Core、.NET 5+ 與 ASP.NET Core 正確使用 Big5 編碼</a>
+            <div><small class="text-muted">由於從 .NET Core 1.0 開始，就沒有自動載入 BIG5 編碼的 Encoding 資料，所以你沒辦法直接透過 Encoding.GetEncoding(&quot;Big5&quot;) 取得 Encodin...</small></div>
+        </li>
+
+    </ul>
+</div>
+
+
+
+    <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:trackback="http://madskills.com/public/xml/rss/module/trackback/">
+      <rdf:Description rdf:about="https://blog.miniasp.com/post/2025/10/26/Automating-build-operations-with-DirectoryBuildprops-and-DirectoryBuildtargets" dc:identifier="https://blog.miniasp.com/post/2025/10/26/Automating-build-operations-with-DirectoryBuildprops-and-DirectoryBuildtargets" dc:title="使用 Directory.Build.props 與 Directory.Build.targets 自動化 .NET 建置作業" trackback:ping="https://blog.miniasp.com/trackback.axd?id=e1f90e64-b0da-475a-84fa-a9bb85cea059" />
+    </rdf:RDF>
+
+
+
+
+  <div id="comment" class="comment-form well-global">
+    <h3 class="well-global-title">留言評論</h3>
+    <div class="fb-comments form-horizontal" data-href="https://blog.miniasp.com/post.aspx?id=e1f90e64-b0da-475a-84fa-a9bb85cea059" data-width="700" data-numposts="5"></div>
+  </div>
+
+
+
+
+                </section>
+                <aside class="col-md-4 sidebar-wrapper">
+                    <div id="widgetzone_be_WIDGET_ZONE" class="widgetzone">
+    <div class="Widget widget administration">
+        <h3 class="WidgetHeader widget-header">管理介面</h3>
+        <div class="WidgetContent widget-content">
+            <ul class="toprounded" id="uxMenu_ulMenu">
+                    <li><a href="/admin/index.cshtml"><span>總覽</span></a></li>
+                                    <li><a href="/admin/#/content/posts"><span>Content</span></a></li>
+                                    <li><a href="/admin/#/custom/themes"><span>自訂</span></a></li>
+                                    <li><a href="/admin/#/settings/basic"><span>進階設定</span></a></li>
+                <li><a href="/admin/#/security/profile"><span>個人資料</span></a></li>
+                <li><a href="/Account/change-password.aspx"><span>變更密碼</span></a></li>
+                <li><a href="/Account/login.aspx?logoff"><span>登出</span></a></li>
+            </ul>
+        </div>
+    </div>
+
+<script>
+    function felo_search(id) {
+        var text = document.getElementById(id).value;
+        if (text.length > 0) {
+            var encodedText = encodeURIComponent(text + ' site:blog.miniasp.com');
+            window.open(`https://felo.ai/search?q=${encodedText}&mode=verbose&invite=dOLn1YloyaD3j`, '_blank');
+        }
+    }
+</script>
+<style>
+    .search-container {
+        position: relative;
+        display: flex;
+        /* 使用 flex 排版 */
+        gap: 8px;
+        /* 元素間距 */
+    }
+
+    .search-input {
+        flex: 1;
+        /* 填滿剩餘空間 */
+        padding: 8px 8px 8px 32px !important;
+        /* 上右下左 的內距 */
+        background-image: url('https://felo.ai/icon.svg');
+        background-repeat: no-repeat;
+        background-position: 5px center;
+        background-size: 20px;
+        border: 1px solid #ccc;
+        /* 新增邊框 */
+        border-radius: 4px;
+        /* 圓角 */
+    }
+
+    /* 按鈕樣式 */
+    .search-container input[type="button"] {
+        white-space: nowrap;
+        /* 避免文字換行 */
+        cursor: pointer;
+        /* 滑鼠游標變指示 */
+    }
+</style>
+<div class="Widget widget search">
+    <div class="WidgetContent widget-content">
+        <div id="searchbox">
+            <div class="search-container">
+                <input type="text" id="felo-txt-fb38ecdd-5813-4d10-8c5f-8d901c7c731e" class="search-input"
+                       placeholder="使用 Felo Search 提問"
+                       onkeypress="if (event.keyCode == 13) { felo_search('felo-txt-fb38ecdd-5813-4d10-8c5f-8d901c7c731e'); return false; }"
+                       accesskey="s" /><input type="button" class="search-button"
+                       onkeypress="felo_search('felo-txt-fb38ecdd-5813-4d10-8c5f-8d901c7c731e');" onclick="felo_search('felo-txt-fb38ecdd-5813-4d10-8c5f-8d901c7c731e');"
+                       value="解答" />
+            </div>
+        </div>
+    </div>
+</div>
+<div class="Widget widget search">
+    <div class="WidgetContent widget-content">
+        <div id="searchbox">
+            <input type="text" id="txt-fb38ecdd-5813-4d10-8c5f-8d901c7c731e" placeholder="搜尋..."
+                   onkeypress="if (event.keyCode == 13) { BlogEngine.search('/', 'txt-fb38ecdd-5813-4d10-8c5f-8d901c7c731e'); return false; }" /><input
+                   type="button" onkeypress="BlogEngine.search('/', 'txt-fb38ecdd-5813-4d10-8c5f-8d901c7c731e');"
+                   onclick="BlogEngine.search('/', 'txt-fb38ecdd-5813-4d10-8c5f-8d901c7c731e');" id="searchbutton"
+                   value="搜尋" />
+        </div>
+    </div>
+</div>
+<div class="Widget widget monthlist">
+    <h3 class="WidgetHeader widget-header">每月文章</h3>
+    <div class="WidgetContent widget-content">
+        <ul id="monthList">
+<li onclick="BlogEngine.toggleMonth(&#39;year2025&#39;)" class="year">2025
+                <ul id="year2025" class="open">
+                    <li><a href="/2025/10/default">十月</a> (4)</li>
+                    <li><a href="/2025/09/default">九月</a> (3)</li>
+                    <li><a href="/2025/08/default">八月</a> (1)</li>
+                    <li><a href="/2025/07/default">七月</a> (1)</li>
+                    <li><a href="/2025/06/default">六月</a> (2)</li>
+                    <li><a href="/2025/05/default">五月</a> (2)</li>
+                    <li><a href="/2025/04/default">四月</a> (3)</li>
+                    <li><a href="/2025/03/default">三月</a> (3)</li>
+                    <li><a href="/2025/02/default">二月</a> (3)</li>
+                    <li><a href="/2025/01/default">一月</a> (5)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2024&#39;)" class="year">2024
+                <ul id="year2024" class="close">
+                    <li><a href="/2024/12/default">十二月</a> (2)</li>
+                    <li><a href="/2024/11/default">十一月</a> (3)</li>
+                    <li><a href="/2024/10/default">十月</a> (5)</li>
+                    <li><a href="/2024/09/default">九月</a> (6)</li>
+                    <li><a href="/2024/08/default">八月</a> (3)</li>
+                    <li><a href="/2024/07/default">七月</a> (5)</li>
+                    <li><a href="/2024/06/default">六月</a> (3)</li>
+                    <li><a href="/2024/05/default">五月</a> (7)</li>
+                    <li><a href="/2024/04/default">四月</a> (8)</li>
+                    <li><a href="/2024/03/default">三月</a> (11)</li>
+                    <li><a href="/2024/02/default">二月</a> (7)</li>
+                    <li><a href="/2024/01/default">一月</a> (4)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2023&#39;)" class="year">2023
+                <ul id="year2023" class="close">
+                    <li><a href="/2023/12/default">十二月</a> (5)</li>
+                    <li><a href="/2023/11/default">十一月</a> (9)</li>
+                    <li><a href="/2023/10/default">十月</a> (12)</li>
+                    <li><a href="/2023/09/default">九月</a> (13)</li>
+                    <li><a href="/2023/08/default">八月</a> (15)</li>
+                    <li><a href="/2023/07/default">七月</a> (5)</li>
+                    <li><a href="/2023/06/default">六月</a> (3)</li>
+                    <li><a href="/2023/05/default">五月</a> (4)</li>
+                    <li><a href="/2023/04/default">四月</a> (12)</li>
+                    <li><a href="/2023/03/default">三月</a> (8)</li>
+                    <li><a href="/2023/02/default">二月</a> (5)</li>
+                    <li><a href="/2023/01/default">一月</a> (17)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2022&#39;)" class="year">2022
+                <ul id="year2022" class="close">
+                    <li><a href="/2022/12/default">十二月</a> (14)</li>
+                    <li><a href="/2022/11/default">十一月</a> (11)</li>
+                    <li><a href="/2022/10/default">十月</a> (14)</li>
+                    <li><a href="/2022/09/default">九月</a> (17)</li>
+                    <li><a href="/2022/08/default">八月</a> (10)</li>
+                    <li><a href="/2022/07/default">七月</a> (11)</li>
+                    <li><a href="/2022/06/default">六月</a> (4)</li>
+                    <li><a href="/2022/05/default">五月</a> (10)</li>
+                    <li><a href="/2022/04/default">四月</a> (5)</li>
+                    <li><a href="/2022/03/default">三月</a> (9)</li>
+                    <li><a href="/2022/02/default">二月</a> (9)</li>
+                    <li><a href="/2022/01/default">一月</a> (15)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2021&#39;)" class="year">2021
+                <ul id="year2021" class="close">
+                    <li><a href="/2021/12/default">十二月</a> (12)</li>
+                    <li><a href="/2021/11/default">十一月</a> (5)</li>
+                    <li><a href="/2021/10/default">十月</a> (6)</li>
+                    <li><a href="/2021/09/default">九月</a> (13)</li>
+                    <li><a href="/2021/08/default">八月</a> (16)</li>
+                    <li><a href="/2021/07/default">七月</a> (13)</li>
+                    <li><a href="/2021/06/default">六月</a> (13)</li>
+                    <li><a href="/2021/05/default">五月</a> (7)</li>
+                    <li><a href="/2021/03/default">三月</a> (1)</li>
+                    <li><a href="/2021/02/default">二月</a> (1)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2020&#39;)" class="year">2020
+                <ul id="year2020" class="close">
+                    <li><a href="/2020/12/default">十二月</a> (3)</li>
+                    <li><a href="/2020/11/default">十一月</a> (1)</li>
+                    <li><a href="/2020/10/default">十月</a> (3)</li>
+                    <li><a href="/2020/09/default">九月</a> (7)</li>
+                    <li><a href="/2020/08/default">八月</a> (7)</li>
+                    <li><a href="/2020/07/default">七月</a> (9)</li>
+                    <li><a href="/2020/06/default">六月</a> (2)</li>
+                    <li><a href="/2020/05/default">五月</a> (5)</li>
+                    <li><a href="/2020/03/default">三月</a> (4)</li>
+                    <li><a href="/2020/02/default">二月</a> (5)</li>
+                    <li><a href="/2020/01/default">一月</a> (4)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2019&#39;)" class="year">2019
+                <ul id="year2019" class="close">
+                    <li><a href="/2019/12/default">十二月</a> (7)</li>
+                    <li><a href="/2019/11/default">十一月</a> (2)</li>
+                    <li><a href="/2019/10/default">十月</a> (5)</li>
+                    <li><a href="/2019/09/default">九月</a> (1)</li>
+                    <li><a href="/2019/06/default">六月</a> (3)</li>
+                    <li><a href="/2019/04/default">四月</a> (4)</li>
+                    <li><a href="/2019/03/default">三月</a> (3)</li>
+                    <li><a href="/2019/02/default">二月</a> (7)</li>
+                    <li><a href="/2019/01/default">一月</a> (12)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2018&#39;)" class="year">2018
+                <ul id="year2018" class="close">
+                    <li><a href="/2018/12/default">十二月</a> (3)</li>
+                    <li><a href="/2018/11/default">十一月</a> (1)</li>
+                    <li><a href="/2018/10/default">十月</a> (4)</li>
+                    <li><a href="/2018/09/default">九月</a> (12)</li>
+                    <li><a href="/2018/08/default">八月</a> (4)</li>
+                    <li><a href="/2018/06/default">六月</a> (2)</li>
+                    <li><a href="/2018/05/default">五月</a> (3)</li>
+                    <li><a href="/2018/04/default">四月</a> (6)</li>
+                    <li><a href="/2018/02/default">二月</a> (1)</li>
+                    <li><a href="/2018/01/default">一月</a> (2)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2017&#39;)" class="year">2017
+                <ul id="year2017" class="close">
+                    <li><a href="/2017/12/default">十二月</a> (2)</li>
+                    <li><a href="/2017/10/default">十月</a> (3)</li>
+                    <li><a href="/2017/09/default">九月</a> (4)</li>
+                    <li><a href="/2017/07/default">七月</a> (1)</li>
+                    <li><a href="/2017/06/default">六月</a> (1)</li>
+                    <li><a href="/2017/05/default">五月</a> (1)</li>
+                    <li><a href="/2017/04/default">四月</a> (1)</li>
+                    <li><a href="/2017/02/default">二月</a> (3)</li>
+                    <li><a href="/2017/01/default">一月</a> (4)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2016&#39;)" class="year">2016
+                <ul id="year2016" class="close">
+                    <li><a href="/2016/12/default">十二月</a> (4)</li>
+                    <li><a href="/2016/11/default">十一月</a> (1)</li>
+                    <li><a href="/2016/10/default">十月</a> (1)</li>
+                    <li><a href="/2016/09/default">九月</a> (4)</li>
+                    <li><a href="/2016/08/default">八月</a> (3)</li>
+                    <li><a href="/2016/07/default">七月</a> (2)</li>
+                    <li><a href="/2016/05/default">五月</a> (1)</li>
+                    <li><a href="/2016/04/default">四月</a> (1)</li>
+                    <li><a href="/2016/03/default">三月</a> (3)</li>
+                    <li><a href="/2016/02/default">二月</a> (3)</li>
+                    <li><a href="/2016/01/default">一月</a> (2)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2015&#39;)" class="year">2015
+                <ul id="year2015" class="close">
+                    <li><a href="/2015/12/default">十二月</a> (6)</li>
+                    <li><a href="/2015/11/default">十一月</a> (4)</li>
+                    <li><a href="/2015/10/default">十月</a> (3)</li>
+                    <li><a href="/2015/09/default">九月</a> (5)</li>
+                    <li><a href="/2015/08/default">八月</a> (1)</li>
+                    <li><a href="/2015/07/default">七月</a> (4)</li>
+                    <li><a href="/2015/06/default">六月</a> (2)</li>
+                    <li><a href="/2015/05/default">五月</a> (3)</li>
+                    <li><a href="/2015/04/default">四月</a> (1)</li>
+                    <li><a href="/2015/03/default">三月</a> (1)</li>
+                    <li><a href="/2015/02/default">二月</a> (3)</li>
+                    <li><a href="/2015/01/default">一月</a> (2)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2014&#39;)" class="year">2014
+                <ul id="year2014" class="close">
+                    <li><a href="/2014/12/default">十二月</a> (3)</li>
+                    <li><a href="/2014/11/default">十一月</a> (2)</li>
+                    <li><a href="/2014/10/default">十月</a> (3)</li>
+                    <li><a href="/2014/09/default">九月</a> (3)</li>
+                    <li><a href="/2014/08/default">八月</a> (1)</li>
+                    <li><a href="/2014/07/default">七月</a> (4)</li>
+                    <li><a href="/2014/06/default">六月</a> (2)</li>
+                    <li><a href="/2014/05/default">五月</a> (4)</li>
+                    <li><a href="/2014/04/default">四月</a> (5)</li>
+                    <li><a href="/2014/03/default">三月</a> (4)</li>
+                    <li><a href="/2014/02/default">二月</a> (1)</li>
+                    <li><a href="/2014/01/default">一月</a> (7)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2013&#39;)" class="year">2013
+                <ul id="year2013" class="close">
+                    <li><a href="/2013/12/default">十二月</a> (1)</li>
+                    <li><a href="/2013/11/default">十一月</a> (8)</li>
+                    <li><a href="/2013/10/default">十月</a> (1)</li>
+                    <li><a href="/2013/09/default">九月</a> (2)</li>
+                    <li><a href="/2013/08/default">八月</a> (4)</li>
+                    <li><a href="/2013/07/default">七月</a> (5)</li>
+                    <li><a href="/2013/06/default">六月</a> (8)</li>
+                    <li><a href="/2013/05/default">五月</a> (9)</li>
+                    <li><a href="/2013/04/default">四月</a> (8)</li>
+                    <li><a href="/2013/03/default">三月</a> (10)</li>
+                    <li><a href="/2013/02/default">二月</a> (9)</li>
+                    <li><a href="/2013/01/default">一月</a> (10)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2012&#39;)" class="year">2012
+                <ul id="year2012" class="close">
+                    <li><a href="/2012/12/default">十二月</a> (4)</li>
+                    <li><a href="/2012/11/default">十一月</a> (6)</li>
+                    <li><a href="/2012/10/default">十月</a> (6)</li>
+                    <li><a href="/2012/09/default">九月</a> (4)</li>
+                    <li><a href="/2012/08/default">八月</a> (5)</li>
+                    <li><a href="/2012/07/default">七月</a> (10)</li>
+                    <li><a href="/2012/06/default">六月</a> (5)</li>
+                    <li><a href="/2012/05/default">五月</a> (6)</li>
+                    <li><a href="/2012/04/default">四月</a> (10)</li>
+                    <li><a href="/2012/03/default">三月</a> (12)</li>
+                    <li><a href="/2012/02/default">二月</a> (1)</li>
+                    <li><a href="/2012/01/default">一月</a> (6)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2011&#39;)" class="year">2011
+                <ul id="year2011" class="close">
+                    <li><a href="/2011/12/default">十二月</a> (3)</li>
+                    <li><a href="/2011/11/default">十一月</a> (7)</li>
+                    <li><a href="/2011/10/default">十月</a> (8)</li>
+                    <li><a href="/2011/09/default">九月</a> (14)</li>
+                    <li><a href="/2011/08/default">八月</a> (15)</li>
+                    <li><a href="/2011/07/default">七月</a> (10)</li>
+                    <li><a href="/2011/06/default">六月</a> (10)</li>
+                    <li><a href="/2011/05/default">五月</a> (11)</li>
+                    <li><a href="/2011/04/default">四月</a> (11)</li>
+                    <li><a href="/2011/03/default">三月</a> (13)</li>
+                    <li><a href="/2011/02/default">二月</a> (14)</li>
+                    <li><a href="/2011/01/default">一月</a> (13)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2010&#39;)" class="year">2010
+                <ul id="year2010" class="close">
+                    <li><a href="/2010/12/default">十二月</a> (13)</li>
+                    <li><a href="/2010/11/default">十一月</a> (10)</li>
+                    <li><a href="/2010/10/default">十月</a> (16)</li>
+                    <li><a href="/2010/09/default">九月</a> (17)</li>
+                    <li><a href="/2010/08/default">八月</a> (12)</li>
+                    <li><a href="/2010/07/default">七月</a> (22)</li>
+                    <li><a href="/2010/06/default">六月</a> (15)</li>
+                    <li><a href="/2010/05/default">五月</a> (11)</li>
+                    <li><a href="/2010/04/default">四月</a> (14)</li>
+                    <li><a href="/2010/03/default">三月</a> (17)</li>
+                    <li><a href="/2010/02/default">二月</a> (17)</li>
+                    <li><a href="/2010/01/default">一月</a> (26)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2009&#39;)" class="year">2009
+                <ul id="year2009" class="close">
+                    <li><a href="/2009/12/default">十二月</a> (16)</li>
+                    <li><a href="/2009/11/default">十一月</a> (18)</li>
+                    <li><a href="/2009/10/default">十月</a> (18)</li>
+                    <li><a href="/2009/09/default">九月</a> (23)</li>
+                    <li><a href="/2009/08/default">八月</a> (20)</li>
+                    <li><a href="/2009/07/default">七月</a> (26)</li>
+                    <li><a href="/2009/06/default">六月</a> (24)</li>
+                    <li><a href="/2009/05/default">五月</a> (21)</li>
+                    <li><a href="/2009/04/default">四月</a> (26)</li>
+                    <li><a href="/2009/03/default">三月</a> (30)</li>
+                    <li><a href="/2009/02/default">二月</a> (27)</li>
+                    <li><a href="/2009/01/default">一月</a> (26)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2008&#39;)" class="year">2008
+                <ul id="year2008" class="close">
+                    <li><a href="/2008/12/default">十二月</a> (30)</li>
+                    <li><a href="/2008/11/default">十一月</a> (31)</li>
+                    <li><a href="/2008/10/default">十月</a> (31)</li>
+                    <li><a href="/2008/09/default">九月</a> (29)</li>
+                    <li><a href="/2008/08/default">八月</a> (31)</li>
+                    <li><a href="/2008/07/default">七月</a> (31)</li>
+                    <li><a href="/2008/06/default">六月</a> (30)</li>
+                    <li><a href="/2008/05/default">五月</a> (30)</li>
+                    <li><a href="/2008/04/default">四月</a> (31)</li>
+                    <li><a href="/2008/03/default">三月</a> (31)</li>
+                    <li><a href="/2008/02/default">二月</a> (29)</li>
+                    <li><a href="/2008/01/default">一月</a> (33)</li>
+                </ul>
+            </li>
+<li onclick="BlogEngine.toggleMonth(&#39;year2007&#39;)" class="year">2007
+                <ul id="year2007" class="close">
+                    <li><a href="/2007/12/default">十二月</a> (31)</li>
+                    <li><a href="/2007/11/default">十一月</a> (37)</li>
+                    <li><a href="/2007/10/default">十月</a> (13)</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+</div>
+<div class="Widget widget categorylist">
+    <h3 class="WidgetHeader widget-header">文章分類</h3>
+    <div class="WidgetContent widget-content">
+        <ul id="categorylist">
+            <li>
+                <a rel="nofollow" href="/category/feed/NET-Core"><img class="rssButton" alt="RSS feed for .NET Core" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: .NET Core" href="/category/NET-Core">.NET Core <span>(91)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/NET-Framework"><img class="rssButton" alt="RSS feed for .NET Framework" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: .NET Framework" href="/category/NET-Framework">.NET Framework <span>(242)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/AI"><img class="rssButton" alt="RSS feed for AI" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: AI" href="/category/AI">AI <span>(26)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Angular"><img class="rssButton" alt="RSS feed for Angular" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Angular" href="/category/Angular">Angular <span>(41)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/AngularJS"><img class="rssButton" alt="RSS feed for AngularJS" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: AngularJS" href="/category/AngularJS">AngularJS <span>(11)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/ASPNET"><img class="rssButton" alt="RSS feed for ASP.NET" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: ASP.NET" href="/category/ASPNET">ASP.NET <span>(226)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/ASPNET-Core"><img class="rssButton" alt="RSS feed for ASP.NET Core" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: ASP.NET Core" href="/category/ASPNET-Core">ASP.NET Core <span>(68)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/ASPNET-MVC"><img class="rssButton" alt="RSS feed for ASP.NET MVC" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: ASP.NET MVC" href="/category/ASPNET-MVC">ASP.NET MVC <span>(111)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/ASPNET-Web-API"><img class="rssButton" alt="RSS feed for ASP.NET Web API" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: ASP.NET Web API" href="/category/ASPNET-Web-API">ASP.NET Web API <span>(17)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Azure-DevOps"><img class="rssButton" alt="RSS feed for Azure DevOps" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Azure DevOps" href="/category/Azure-DevOps">Azure DevOps <span>(67)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/C"><img class="rssButton" alt="RSS feed for C#" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: C#" href="/category/C">C# <span>(151)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Container"><img class="rssButton" alt="RSS feed for Container" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Container" href="/category/Container">Container <span>(43)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/CSS"><img class="rssButton" alt="RSS feed for CSS" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: CSS" href="/category/CSS">CSS <span>(29)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/DevOps"><img class="rssButton" alt="RSS feed for DevOps" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: DevOps" href="/category/DevOps">DevOps <span>(34)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Entity-Framework"><img class="rssButton" alt="RSS feed for Entity Framework" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Entity Framework" href="/category/Entity-Framework">Entity Framework <span>(26)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Git"><img class="rssButton" alt="RSS feed for Git" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Git" href="/category/Git">Git <span>(42)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Golang"><img class="rssButton" alt="RSS feed for Golang" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Golang" href="/category/Golang">Golang <span>(2)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/IIS"><img class="rssButton" alt="RSS feed for IIS" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: IIS" href="/category/IIS">IIS <span>(106)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Java"><img class="rssButton" alt="RSS feed for Java" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Java" href="/category/Java">Java <span>(29)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/JavaScript"><img class="rssButton" alt="RSS feed for JavaScript" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: JavaScript" href="/category/JavaScript">JavaScript <span>(117)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Jenkins"><img class="rssButton" alt="RSS feed for Jenkins" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Jenkins" href="/category/Jenkins">Jenkins <span>(7)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Kubernetes"><img class="rssButton" alt="RSS feed for Kubernetes" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Kubernetes" href="/category/Kubernetes">Kubernetes <span>(17)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/LINQ"><img class="rssButton" alt="RSS feed for LINQ" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: LINQ" href="/category/LINQ">LINQ <span>(36)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Linux"><img class="rssButton" alt="RSS feed for Linux" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Linux" href="/category/Linux">Linux <span>(126)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Microsoft-Azure"><img class="rssButton" alt="RSS feed for Microsoft Azure" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Microsoft Azure" href="/category/Microsoft-Azure">Microsoft Azure <span>(82)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/MySQL"><img class="rssButton" alt="RSS feed for MySQL" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: MySQL" href="/category/MySQL">MySQL <span>(15)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Office"><img class="rssButton" alt="RSS feed for Office" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Office" href="/category/Office">Office <span>(53)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Office-365"><img class="rssButton" alt="RSS feed for Office 365" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Office 365" href="/category/Office-365">Office 365 <span>(42)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Oracle"><img class="rssButton" alt="RSS feed for Oracle" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Oracle" href="/category/Oracle">Oracle <span>(11)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/PHP"><img class="rssButton" alt="RSS feed for PHP" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: PHP" href="/category/PHP">PHP <span>(25)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Security"><img class="rssButton" alt="RSS feed for Security" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Security" href="/category/Security">Security <span>(84)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/SQL-Server"><img class="rssButton" alt="RSS feed for SQL Server" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: SQL Server" href="/category/SQL-Server">SQL Server <span>(136)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Subversion"><img class="rssButton" alt="RSS feed for Subversion" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Subversion" href="/category/Subversion">Subversion <span>(35)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Tips"><img class="rssButton" alt="RSS feed for Tips" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Tips" href="/category/Tips">Tips <span>(196)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Unit-Testing"><img class="rssButton" alt="RSS feed for Unit Testing" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Unit Testing" href="/category/Unit-Testing">Unit Testing <span>(12)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/VBA"><img class="rssButton" alt="RSS feed for VBA" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: VBA" href="/category/VBA">VBA <span>(5)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Visual-Basic"><img class="rssButton" alt="RSS feed for Visual Basic" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Visual Basic" href="/category/Visual-Basic">Visual Basic <span>(5)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Visual-Studio"><img class="rssButton" alt="RSS feed for Visual Studio" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Visual Studio" href="/category/Visual-Studio">Visual Studio <span>(132)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/VS2010-Tips"><img class="rssButton" alt="RSS feed for VS2010 Tips" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: VS2010 Tips" href="/category/VS2010-Tips">VS2010 Tips <span>(23)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Web"><img class="rssButton" alt="RSS feed for Web" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Web" href="/category/Web">Web <span>(203)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Windows"><img class="rssButton" alt="RSS feed for Windows" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Windows" href="/category/Windows">Windows <span>(86)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/Windows-Phone-7"><img class="rssButton" alt="RSS feed for Windows Phone 7" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: Windows Phone 7" href="/category/Windows-Phone-7">Windows Phone 7 <span>(14)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/介紹好用工具"><img class="rssButton" alt="RSS feed for 介紹好用工具" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: 介紹好用工具" href="/category/介紹好用工具">介紹好用工具 <span>(272)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/心得分享"><img class="rssButton" alt="RSS feed for 心得分享" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: 心得分享" href="/category/心得分享">心得分享 <span>(96)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/多奇快訊"><img class="rssButton" alt="RSS feed for 多奇快訊" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: 多奇快訊" href="/category/多奇快訊">多奇快訊 <span>(9)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/系統管理"><img class="rssButton" alt="RSS feed for 系統管理" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: 系統管理" href="/category/系統管理">系統管理 <span>(393)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/前端工程研究"><img class="rssButton" alt="RSS feed for 前端工程研究" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: 前端工程研究" href="/category/前端工程研究">前端工程研究 <span>(24)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/專案管理"><img class="rssButton" alt="RSS feed for 專案管理" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: 專案管理" href="/category/專案管理">專案管理 <span>(9)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/團隊合作"><img class="rssButton" alt="RSS feed for 團隊合作" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: 團隊合作" href="/category/團隊合作">團隊合作 <span>(11)</span></a>
+            </li>
+            <li>
+                <a rel="nofollow" href="/category/feed/網路管理"><img class="rssButton" alt="RSS feed for 網路管理" src="/Content/images/blog/rssButton.png" width="12" height="12"></a>
+                <a title="Category: 網路管理" href="/category/網路管理">網路管理 <span>(32)</span></a>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                </aside>
+            </div>
+        </section>
+        <footer class="footer">
+            <div class="container">
+                <div class="widgets-footer clearfix">
+                    <div id="widgetzone_Footer_Widget" class="widgetzone">
+<div class="Widget widget textbox">
+    <h3 class="WidgetHeader widget-header">免責聲明</h3>
+    <div class="WidgetContent widget-content" style="padding: 20px">
+        <p style="font-family: '微軟正黑體';">本網站對於任何使用或引用本網站網頁資料引致之損失或損害，概不負責。本網站亦有權隨時刪除、暫停或編輯本網站所登載之各項資料，以維護本網站之權益。除法律有強制規定外，在任何情況下，本網站對於 (1) 使用或無法使用本網站之各項服務；(2) 經由本網站取得訊息或進行交易；(3) 第三人在本網站上之陳述或作為；以及 (4) 其他與本網站服務有關之事項所致生之任何直接、間接、附帶、特別、懲罰性或衍生性損害，一概不負賠償責任。</p>
+    </div>
+</div>
+<div class="Widget widget textbox">
+    <h3 class="WidgetHeader widget-header">專業證照</h3>
+    <div class="WidgetContent widget-content" style="padding: 20px">
+        <p><a href="https://www.credly.com/users/will-huang-tw/badges" target="_blank"><img src="/Custom/Themes/Standard-2015/images/credly.png" border="0" alt="Credly" width="200" height="100" loading="lazy" /></a></p>
+<p>主要專業證照如下：</p>
+<ol>
+<li><a href="https://www.credly.com/badges/db87a7cf-efa5-4f99-95e8-2679c9b51f70">Microsoft Certified: Azure Solutions Architect Expert</a></li>
+<li><a href="https://www.credly.com/badges/378b5243-903e-43b3-98ce-a3d2ccc93712">Microsoft Certified: DevOps Engineer Expert</a></li>
+<li><a href="https://www.credly.com/badges/c88b8b47-a4bd-41e1-89a7-182a34f8bd74">CKAD: Certified Kubernetes Application Developer</a></li>
+</ol>
+    </div>
+</div>
+<div class="Widget widget textbox">
+    <h3 class="WidgetHeader widget-header">微軟最有價值專家 &amp; Google 開發專家</h3>
+    <div class="WidgetContent widget-content" style="padding: 20px">
+        <p><a title="Will 保哥於 2008 年 4 月獲得微軟技術社群暨最有價值專家第七屆第三回合微軟「最有價值專家」(Most Valuable Professional, MVP)，至今連續 15 度當選微軟最有價值專家(MVP)" href="/post/2008/04/02/I-was-elected-Microsoft-MVP-2007-Q3-for-ASPNET"> <picture> <source srcset="/Custom/Themes/Standard-2015/images/MicrosoftMVP.avif" type="image/avif" /> <source srcset="/Custom/Themes/Standard-2015/images/MicrosoftMVP.webp" type="image/webp" /> <img src="/Custom/Themes/Standard-2015/images/MicrosoftMVP.png" border="0" alt="Will 保哥於 2008 年 4 月獲得微軟技術社群暨最有價值專家 第七屆第三回合微軟「最有價值專家」(Most Valuable Professional, MVP)，主要得獎領域是在 ASP/ASP.NET 技術與線上社群部分。" width="111" height="172" loading="lazy" /></picture></a>&nbsp; &nbsp; &nbsp;&nbsp;<a title="Will 保哥於 2018 年榮獲 Angular 領域的 Google Developer Expert (GDE) 開發專家" href="https://developers.google.com/community/experts/directory?hl=zh-tw&amp;specialization=angular&amp;text=Will%20%E4%BF%9D%E5%93%A5"><picture><img src="/Custom/Themes/Standard-2015/images/AngularGDE.png" border="0" alt="Angular GDE - Google Developers Experts" width="143" height="170" loading="lazy" /> </picture></a></p>
+<p style="display: none;"><a href="https://mastodon.social/@doggy8088" rel="me">Mastodon</a></p>
+    </div>
+</div></div>
+                </div>
+            </div>
+            <div class="end-line text-center">
+                <p class="text-muted credit">Copyright &copy; 2025 by <a href="https://www.facebook.com/will.fans" target="_blank">Will 保哥</a> @ <a href="https://www.duotify.com/" target="_blank">多奇數位創意有限公司</a><p>
+            </div>
+        </footer>
+
+<div class="aspNetHidden">
+
+	<input type="hidden" name="__VIEWSTATEGENERATOR" id="__VIEWSTATEGENERATOR" value="AD7AD114" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+
+var callBackFrameUrl='/WebResource.axd?d=beToSAE3vdsL1QUQUxjWdbqv_vsrVPNz5iJHVLj4a15-W6AG51mW0EakKiepjfuzRoi0AQ2&t=638901526312636832';
+WebForm_InitCallback();//]]>
+</script>
+</form>
+    <script src="/Scripts/blog.min.js"></script>
+</body>
+</html>
