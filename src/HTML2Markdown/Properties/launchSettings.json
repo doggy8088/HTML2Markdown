@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "ThreadsPoster": {
+      "commandName": "Project",
+      "commandLineArgs": "-i g:\\sample.html -o g:\\sample.md -s article"
+    }
+  }
+}
